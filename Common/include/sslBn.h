@@ -7,6 +7,11 @@ namespace CoJoin{
             if(ctx != nullptr) BN_CTX_free(ctx);
         }
     };
+    inline  BN_CTX* get_ctx() {
+        thread_local std::unique_ptr<BN_CTX, BN_CTX_Deleter> ctx(BN_CTX_new());
+        return ctx.get();
+    }
+    
     class sslBN: public crypInt{
         public:
         sslBN(): crypInt(IntType::BIGNUM){
@@ -57,10 +62,7 @@ namespace CoJoin{
                 BN_free(mBN_);
             }
         }
-        static BN_CTX* get_ctx() {
-            thread_local std::unique_ptr<BN_CTX, BN_CTX_Deleter> ctx(BN_CTX_new());
-            return ctx.get();
-        }
+        
 
         std::unique_ptr<crypInt> add(const crypInt& num1) override;
         void iadd(const crypInt& num1) override;

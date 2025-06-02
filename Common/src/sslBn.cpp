@@ -24,7 +24,7 @@ namespace CoJoin{
             throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
         }
         sslBN res;
-        BN_mul(res.mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,sslBN::get_ctx());
+        BN_mul(res.mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
         return std::make_unique<sslBN>(std::move (res));
     }
 
@@ -32,7 +32,7 @@ namespace CoJoin{
         if(num1.GetType()!=IntType::BIGNUM){
             throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
         }
-        BN_mul(mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,sslBN::get_ctx());
+        BN_mul(mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
     }
     std::unique_ptr<crypInt> sslBN::powm( const crypInt& num, const crypInt& mod){
         if(num.GetType()!=IntType::BIGNUM||mod.GetType()!=IntType::BIGNUM){
@@ -40,7 +40,7 @@ namespace CoJoin{
         }
         sslBN res;
         BN_mod_exp(res.mBN_,mBN_,dynamic_cast<const sslBN&>(num).mBN_,
-        dynamic_cast<const sslBN&>(mod).mBN_,sslBN::get_ctx());
+        dynamic_cast<const sslBN&>(mod).mBN_,get_ctx());
         return std::make_unique<sslBN>(std::move (res));
     }
 
@@ -48,7 +48,7 @@ namespace CoJoin{
         if(num1.GetType()!=IntType::BIGNUM){
             throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
         }
-        BN_mod(mBN_,mBN_,dynamic_cast<const sslBN&>(num1).mBN_,sslBN::get_ctx());
+        BN_mod(mBN_,mBN_,dynamic_cast<const sslBN&>(num1).mBN_,get_ctx());
     }
 
     std::vector<u8>sslBN::export_to_bytes(){
