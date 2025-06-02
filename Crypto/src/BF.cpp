@@ -1,0 +1,69 @@
+#include"../include/BF.h"
+#include<iostream>
+#include"../../Common/include/utils.h"
+namespace CoJoin{
+    bool BloomFilter::insertItems(const std::vector<std::vector<block>>&hashs){
+        int numItems=hashs.size();
+        if(numItems==0){
+            std::cout<<"hashs has no item"<<std::endl;
+            return false;
+        }
+        int numPos=hashs[0].size();
+        for(int i=0;i<numItems;++i){
+            u8 finalShare=0;
+            int slot=-1;
+            for(int j=0;j<numPos;++j){
+                int pos=hashQueryPos(hashs[i][j]);
+                if(mBF_[pos]==0){
+                    if(slot==-1){
+                        slot=pos;
+                    }else{
+                        u8 val=mPrng_.GetU8();
+                        while(!val){
+                             val=mPrng_.GetU8();                  
+                        }
+                        mBF_[slot] = val;          
+                       finalShare -= mBF_[slot];
+                       slot=pos;
+                    }
+                }else{
+                    finalShare -= mBF_[pos];
+                }
+            }
+            if(slot!=-1){
+                mBF_[slot] = finalShare;
+            }else{
+                std::cout<<"insert BF failed"<<std::endl;
+                return false;          
+            }
+        }
+        return true;  
+    }
+
+    bool BloomFilter::insertItem(const std::vector<block>&hashs){
+        return insertItems({hashs});
+    }
+
+    size_t BloomFilter::hashQueryPos(const block& hashitem){
+        auto p = reinterpret_cast<const u64*>(&hashitem);
+        // uint64_t v0 = p[0], v1 = p[1];
+        // uint64_t mixed = (v0 ^ (v1 * 0x9e3779b97f4a7c15ULL));
+       return (*p)%mLength_;
+    }
+
+    u8 BloomFilter::queryVal(const std::vector<block>&hashs){
+        u8 v=0;
+        for(int i=0;i<hashs.size();++i){
+            v+=mBF_[hashQueryPos(hashs[i])];
+        }
+        return v;
+    }
+
+    void BloomFilter::fillEmptyBin(){
+        for(auto &v:mBF_){
+            if(!v){
+                v=mPrng_.GetU8();
+            }
+        }
+    }
+}
