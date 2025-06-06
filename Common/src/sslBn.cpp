@@ -21,7 +21,7 @@ namespace CoJoin{
 
     std::unique_ptr<crypInt> sslBN::mul(const crypInt& num1){
         if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
+            throw std::invalid_argument("BInt::mul: type mismatch, only BIGNUM supported");
         }
         sslBN res;
         BN_mul(res.mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
@@ -30,13 +30,13 @@ namespace CoJoin{
 
     void sslBN::imul(const crypInt& num1){
         if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
+            throw std::invalid_argument("BInt::mul: type mismatch, only BIGNUM supported");
         }
         BN_mul(mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
     }
     std::unique_ptr<crypInt> sslBN::powm( const crypInt& num, const crypInt& mod){
         if(num.GetType()!=IntType::BIGNUM||mod.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
+            throw std::invalid_argument("BInt::powm: type mismatch, only BIGNUM supported");
         }
         sslBN res;
         BN_mod_exp(res.mBN_,mBN_,dynamic_cast<const sslBN&>(num).mBN_,
@@ -46,7 +46,7 @@ namespace CoJoin{
 
     void sslBN::imod(const crypInt& num1){
         if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
+            throw std::invalid_argument("BInt::imod: type mismatch, only BIGNUM supported");
         }
         BN_mod(mBN_,mBN_,dynamic_cast<const sslBN&>(num1).mBN_,get_ctx());
     }

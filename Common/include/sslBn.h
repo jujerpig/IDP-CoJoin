@@ -11,7 +11,7 @@ namespace CoJoin{
         thread_local std::unique_ptr<BN_CTX, BN_CTX_Deleter> ctx(BN_CTX_new());
         return ctx.get();
     }
-    
+
     class sslBN: public crypInt{
         public:
         sslBN(): crypInt(IntType::BIGNUM){
@@ -62,8 +62,6 @@ namespace CoJoin{
                 BN_free(mBN_);
             }
         }
-        
-
         std::unique_ptr<crypInt> add(const crypInt& num1) override;
         void iadd(const crypInt& num1) override;
         std::unique_ptr<crypInt> mul(const crypInt& num) override;

@@ -9,6 +9,7 @@
 #include<memory>
 #include<vector>
 #include"Crypto/include/BF.h"
+#include"Crypto/include/ExpElgamal.h"
 using namespace std;
 using namespace CoJoin;
 
@@ -23,35 +24,16 @@ void PrintHexBlock(const  block &val)
 }
 int main()
 {
-PRNG png;
-BloomFilter bf(10000);
-vector<block>data(100);
-Time timer;
-vector<AES>hashfuncs(7);
-png.SetSeed(set_block_from_int(123367));
-timer.setTimePoint("start gen input blocks..");
-for(int i=0;i<data.size();++i){
-    data[i]=png.GetBlock();
+ExpElgamal elgamal;
+std::unique_ptr<crypInt> pla = std::make_unique<sslBN>(0);
+auto cypher = elgamal.Elg_exp_enc(pla.get());
+if(elgamal.DecIsZero(cypher)){
+    cout<<"the encrypted is 0"<<std::endl;
 }
-timer.setTimePoint("start gen seeds..");
-for(int i=0;i<hashfuncs.size();++i){
-    hashfuncs[i].setKey(png.GetBlock());
-    //PrintHexBlock(png.GetBlock());
+cypher.first.PrintPoint();
+elgamal.ReRandCyp(cypher);
+if(elgamal.DecIsZero(cypher)){
+    cout<<"the encrypted is 0"<<std::endl;
 }
-vector<vector<block>>hashs;
-for(int i=0;i<data.size();++i){
-    vector<block>tmp(hashfuncs.size());
-    //PrintHexBlock(data[i]);
-    for(int j=0;j<hashfuncs.size();++j){
-        tmp[j]=hashfuncs[j].ecbEncBlock(data[i]);
-        //PrintHexBlock(tmp[j]);
-    }
-    hashs.push_back(tmp);
-}
-bf.insertItems(hashs);
-
-bf.fillEmptyBin();
-for(int i=0;i<data.size();++i){
-    std::cout<<'('<<i<<"): "<<(int)bf.queryVal(hashs[i])<<std::endl;
-}
+cypher.first.PrintPoint();
 }
