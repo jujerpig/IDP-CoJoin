@@ -28,9 +28,10 @@ namespace CoJoin{
             u8 * ptr=(u8 *)(&b);
             import_from_bytes(ptr,16);
         }
-        sslBN( BIGNUM* other){ 
-            if(other == nullptr){
+        sslBN( BIGNUM* &other){ 
+            if(other != nullptr){
                 mBN_ = other;
+                other = nullptr;
             }else{
                 mBN_ = BN_new(); 
             }
