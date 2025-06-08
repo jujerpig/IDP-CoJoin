@@ -3,52 +3,40 @@
 #include"../include/utils.h"
 namespace CoJoin{
 
-    std::unique_ptr<crypInt> sslBN::add(const crypInt& num1){
-        if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
-        }
+    void sslBN::operator=(const sslBN& other){
+        BN_copy(mBN_,other.mBN_);
+    }
+
+    void sslBN::operator=(sslBN&& other){
+        mBN_ = other.mBN_;
+        other.mBN_ = nullptr;
+    }
+
+    sslBN sslBN::operator+(const sslBN& num){
         sslBN res;
-        BN_add(res.mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_);
-        return std::make_unique<sslBN>(std::move (res));
+        BN_add(res.mBN_,mBN_, num.mBN_);
+        return res;
     }
 
-    void sslBN::iadd(const crypInt& num1){
-        if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::add: type mismatch, only BIGNUM supported");
-        }
-        BN_add(mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_);
-    }
-
-    std::unique_ptr<crypInt> sslBN::mul(const crypInt& num1){
-        if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::mul: type mismatch, only BIGNUM supported");
-        }
+    sslBN sslBN::operator*(const sslBN& num){
         sslBN res;
-        BN_mul(res.mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
-        return std::make_unique<sslBN>(std::move (res));
+        BN_mul(res.mBN_,mBN_,num.mBN_,get_ctx());
+        return res;
     }
 
-    void sslBN::imul(const crypInt& num1){
-        if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::mul: type mismatch, only BIGNUM supported");
-        }
-        BN_mul(mBN_,mBN_,dynamic_cast< const sslBN&>(num1).mBN_,get_ctx());
-    }
-    std::unique_ptr<crypInt> sslBN::powm( const crypInt& num, const crypInt& mod){
-        if(num.GetType()!=IntType::BIGNUM||mod.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::powm: type mismatch, only BIGNUM supported");
-        }
+    sslBN sslBN::operator%(const sslBN& mod){
         sslBN res;
-        BN_mod_exp(res.mBN_,mBN_,dynamic_cast<const sslBN&>(num).mBN_,
-        dynamic_cast<const sslBN&>(mod).mBN_,get_ctx());
-        return std::make_unique<sslBN>(std::move (res));
+        BN_mod(res.mBN_,mBN_,mod.mBN_,get_ctx());
+        return res;
+    }
+    bool sslBN::operator==(const sslBN& other){
+        return BN_cmp(mBN_,other.mBN_)==0;
     }
 
-    void sslBN::imod(const crypInt& num1){
-        if(num1.GetType()!=IntType::BIGNUM){
-            throw std::invalid_argument("BInt::imod: type mismatch, only BIGNUM supported");
-        }
-        BN_mod(mBN_,mBN_,dynamic_cast<const sslBN&>(num1).mBN_,get_ctx());
+   sslBN sslBN::powm( const sslBN& num, const sslBN& mod){
+        sslBN res;
+        BN_mod_exp(res.mBN_,mBN_,num.mBN_,mod.mBN_,get_ctx());
+        return res;
     }
 
     std::vector<u8>sslBN::export_to_bytes(){

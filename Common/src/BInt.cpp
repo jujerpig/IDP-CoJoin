@@ -2,9 +2,13 @@
 #include<iostream>
 #include <memory> 
 namespace CoJoin{
-BInt& BInt::operator= (const BInt &other){
+
+void BInt::operator= (const BInt &other){
     mMpz_= other.GetOriginal();
-    return *this;
+}
+
+void BInt::operator=(BInt && other){
+    mMpz_ = std::move(other.mMpz_);
 }
 
 bool BInt::operator== (const BInt &other){
@@ -26,16 +30,9 @@ BInt BInt::operator% (const BInt &other){
 BInt BInt::operator* (const BInt &other){
     return BInt(mMpz_*other.GetOriginal());
 }
-BInt BInt::Bpowm( const BInt& exp, const BInt& mod){
-    mpz_class res;
-    mpz_powm(res.get_mpz_t(), 
-             mMpz_.get_mpz_t(),
-             exp.mMpz_.get_mpz_t(),
-             mod.mMpz_.get_mpz_t() 
-            );
-    return BInt(std::move(res));
+void BInt::operator*= (const BInt &other){
+    mpz_mul(mMpz_.get_mpz_t(),mMpz_.get_mpz_t(),other.mMpz_.get_mpz_t());
 }
-
 BInt BInt::inverse(const BInt& source, const BInt& mod){
     BInt res;
     mpz_invert(res.GetOriginal().get_mpz_t(),source.GetOriginal().get_mpz_t(), 
@@ -60,53 +57,12 @@ bool BInt::import_from_bytes(u8 *buf, int length){
     mpz_import(mMpz_.get_mpz_t(),length,-1,1,0,0,buf);
     return true;
 }
-std::unique_ptr<crypInt> BInt::add(const crypInt& num1){
-    if (num1.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n1 = dynamic_cast<const BInt&>(num1); 
-    return std::make_unique<BInt>(*this+n1);
-}
-
-void BInt::iadd(const crypInt& num){
-    if (num.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n = dynamic_cast<const BInt&>(num); 
-    mMpz_*=n.GetOriginal();
-}
-
-void BInt::imul(const crypInt& num1){
-    if (num1.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n = dynamic_cast<const BInt&>(num1); 
-    mMpz_*=n.GetOriginal();
-}
-
-void BInt::imod(const crypInt& num1){
-    if (num1.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n = dynamic_cast<const BInt&>(num1); 
-    mMpz_%=n.GetOriginal();
-}
-
-std::unique_ptr<crypInt>  BInt::mul(const crypInt& num){
-    if (num.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n1 = dynamic_cast<const BInt&>(num); 
-    return std::make_unique<BInt>(*this*n1);
-}
-
-std::unique_ptr<crypInt>  BInt::powm( const crypInt& num, const crypInt& mod){
-    if (num.GetType() != IntType::MPZ_CLASS||mod.GetType() != IntType::MPZ_CLASS){
-        throw std::invalid_argument("BInt::add: type mismatch, only MPZ_CLASS supported");
-    }
-    const BInt& n1 = dynamic_cast<const BInt&>(num); 
-    const BInt& m = dynamic_cast<const BInt&>(mod); 
-    return std::make_unique<BInt>(Bpowm(n1,m));
+BInt  BInt::powm( const BInt& num, const BInt& mod){
+    mpz_class res;
+    mpz_powm(res.get_mpz_t(),mMpz_.get_mpz_t(), 
+        num.GetConstOriginal().get_mpz_t(),
+        mod.GetConstOriginal().get_mpz_t());
+    return BInt(std::move(res));
 }
 
 std::vector<u8> BInt::export_to_bytes(){

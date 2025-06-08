@@ -13,10 +13,15 @@ namespace CoJoin{
             mPubKey_=std::make_unique<EC_point>(mECField_);
            ( *mPubKey_) = (mECField_->GetGenerator()* mPriKey_.get());
         }
+
+
         ~ExpElgamal(){
           delete mECField_;
         }
         
+        const EC_point * GetPubKey(){
+            return mPubKey_.get();
+        }
 
         std::pair<EC_point,EC_point> Elg_exp_enc(crypInt * plaintext);
 

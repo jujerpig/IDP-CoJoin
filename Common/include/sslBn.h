@@ -12,37 +12,36 @@ namespace CoJoin{
         return ctx.get();
     }
 
-    class sslBN: public crypInt{
+    class sslBN{
         public:
-        sslBN(): crypInt(IntType::BIGNUM){
+        sslBN(){
             mBN_=BN_new();
         }
 
-        sslBN(const int& v): crypInt(IntType::BIGNUM){
+        sslBN(const int& v){
             mBN_=BN_new();
             BN_set_word(mBN_,v);
         }
 
-        sslBN(const block& b): crypInt(IntType::BIGNUM){
+        sslBN(const block& b){
             mBN_=BN_new();
             u8 * ptr=(u8 *)(&b);
             import_from_bytes(ptr,16);
         }
-        sslBN( BIGNUM* other): crypInt(IntType::BIGNUM){
-            if(other!=nullptr){
-               mBN_= other;
+        sslBN( BIGNUM* other){ 
+            if(other == nullptr){
+                mBN_ = other;
+            }else{
+                mBN_ = BN_new(); 
             }
         }
-        sslBN(const u64 &other): crypInt(IntType::BIGNUM){
-            mBN_=BN_new();
-            BN_set_word(mBN_,other);
-        }
        
-        sslBN(sslBN&& other): crypInt(IntType::BIGNUM),mBN_(other.mBN_) {
+        sslBN(sslBN&& other) {
+            mBN_ = other.mBN_;
             other.mBN_=nullptr;
         }
 
-        sslBN(const sslBN & other): crypInt(IntType::BIGNUM) {
+        sslBN(const sslBN & other) {
             mBN_=BN_new();            
             if(!BN_copy(mBN_,other.mBN_)){
                 std::__throw_bad_alloc();
@@ -62,16 +61,17 @@ namespace CoJoin{
                 BN_free(mBN_);
             }
         }
-        std::unique_ptr<crypInt> add(const crypInt& num1) override;
-        void iadd(const crypInt& num1) override;
-        std::unique_ptr<crypInt> mul(const crypInt& num) override;
-        void imul(const crypInt& num1) override;
-        std::unique_ptr<crypInt> powm( const crypInt& num, const crypInt& mod) override;
-        void imod(const crypInt& num1) override;
-        std::vector<u8>  export_to_bytes() override;
-        bool import_from_bytes(u8 *buf, int length) override;
-        void PrintHex() override;  
-        void PrintInt() override;
+        void operator=(const sslBN& other);
+        void operator=(sslBN&& other);
+        sslBN operator+(const sslBN& num);
+        sslBN operator*(const sslBN& num);
+        sslBN operator%(const sslBN& mod);
+        bool operator==(const sslBN& other);
+        sslBN powm( const sslBN& exp, const sslBN& mod);
+        std::vector<u8>  export_to_bytes();
+        bool import_from_bytes(u8 *buf, int length);
+        void PrintHex();  
+        void PrintInt();
         private:
         BIGNUM *mBN_;
     };

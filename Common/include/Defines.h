@@ -13,4 +13,9 @@ typedef __uint128_t u128;
 inline block set_block_from_int(const int &v){
     return _mm_cvtsi32_si128(v);
 }
+#define MAX_MSG_SIZE 65536
+#define MAX_MSG_BIT_LEN 32
+#define MAX_NOISE_NUM 65536
+#define MAX_NOISE_NUM_BIT_LEN 16;
+#define NUM_CHOICE_NOISE 5
 }
