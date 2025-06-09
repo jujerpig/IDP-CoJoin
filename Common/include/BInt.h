@@ -11,6 +11,7 @@ class BInt{
     BInt(const mpz_class & mpz_val){
         mMpz_=mpz_val;
     };
+    BInt(BInt & other):mMpz_(other.mMpz_){};
     BInt(BInt && other): mMpz_(std::move(other.mMpz_)){}
     
     BInt(mpz_class&& mpz_val):mMpz_(std::move(mpz_val)){}
@@ -36,7 +37,8 @@ class BInt{
     void operator=(const BInt &other);
     void operator=(BInt && other);
     BInt powm( const BInt& num, const BInt& mod);
-    std::vector<u8>  export_to_bytes();
+    std::vector<u8>  export_to_bytes() const;
+
     bool import_from_bytes(u8 *buf, int length) ;
     BInt inverse(const BInt& source, const BInt& mod);
     mpz_class GetOriginal() const{

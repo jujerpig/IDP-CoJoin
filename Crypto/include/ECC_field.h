@@ -18,18 +18,17 @@ namespace CoJoin{
             EC_GROUP_free(mEC_field);
         }
         
-        std::unique_ptr<crypInt> Get_rnd_num(){
-            auto ptr = std::make_unique<sslBN>();
-            BN_rand_range(ptr->GetOriginal(), EC_GROUP_get0_order(mEC_field));
-            return ptr;
+        sslBN Get_rnd_num(){
+            sslBN res;
+            BN_rand_range(res.GetOriginal(), EC_GROUP_get0_order(mEC_field));
+            return res;
         }
         
-        std::unique_ptr<EC_point> Get_rnd_point(){
+        EC_point Get_rnd_point(){
             auto num = Get_rnd_num();
-            sslBN *bn=static_cast<sslBN*>(num.get());
-            auto ptr = std::make_unique<EC_point>(this);
-            EC_POINT_mul(mEC_field,ptr->GetOriginal(),bn->GetOriginal(),NULL,NULL,get_ctx());
-            return ptr;
+            EC_point res(this);
+            EC_POINT_mul(mEC_field,res.GetOriginal(),num.GetOriginal(),NULL,NULL,get_ctx());
+            return res;
         }
         
         EC_point GetGenerator(){

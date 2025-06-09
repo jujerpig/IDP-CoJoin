@@ -38,13 +38,10 @@ namespace CoJoin
             return mPoint_;
         }
 
-        EC_point EC_point::operator*(crypInt* bn){
-            if(bn->GetType()!= IntType::BIGNUM){
-                std::cout<<"wrong cryptInt type"<<std::endl;
-            }
+        EC_point EC_point::operator*(const sslBN& bn){
             EC_point res(mField_);
             EC_POINT_mul(mField_->GetGroup(),res.GetOriginal(),NULL,mPoint_, 
-            static_cast<sslBN*>(bn)->GetOriginal(),get_ctx());
+            bn.GetOriginal(),get_ctx());
             return res;
         }//point * num
 
@@ -59,14 +56,14 @@ namespace CoJoin
            EC_POINT_copy(mPoint_,other.mPoint_);
            return *this;    
         }
-        void EC_point::operator *= (crypInt * num){
-            sslBN * n = static_cast<sslBN * >(num);
-            EC_POINT_mul(mField_->GetGroup(),mPoint_, NULL,mPoint_,n->GetOriginal(),get_ctx());
+        void EC_point::operator *= (const sslBN & num){
+            EC_POINT_mul(mField_->GetGroup(),mPoint_, NULL,mPoint_,num.GetOriginal(),get_ctx());
         }
         int EC_point::operator==(const EC_point &other){
             return EC_POINT_cmp(mField_->GetGroup(),mPoint_, other.mPoint_,get_ctx());
         }
 
+       
         void EC_point::PrintPoint(){
             if (!mPoint_ || !mField_) {
                 std::cout << "Point or field is null!\n";

@@ -65,7 +65,7 @@ BInt  BInt::powm( const BInt& num, const BInt& mod){
     return BInt(std::move(res));
 }
 
-std::vector<u8> BInt::export_to_bytes(){
+std::vector<u8> BInt::export_to_bytes()const{
     size_t required_bytes=(mpz_sizeinbase(mMpz_.get_mpz_t(),2)+7)/8;
     std::vector<u8> byteVec(required_bytes);
     mpz_export(byteVec.data(),&required_bytes,-1,1,1,0,mMpz_.get_mpz_t());

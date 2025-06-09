@@ -1,7 +1,7 @@
 #pragma once
 #include<vector>
 #include<memory>
-
+#include"../../Common/include/BInt.h"
 namespace CoJoin
 {   class crypInt;
     class Rand;
@@ -10,16 +10,16 @@ namespace CoJoin
     class PaiOptimizer{
         public:
         static PaiOptimizer* CreateOptimizer(PaiPubKey *other, int seed);
-        crypInt* EncMsg(crypInt *msg);
-        crypInt* GenNoise();
+        BInt EncMsg(const BInt &msg);
+        BInt GenNoise();
         private:
         PaiOptimizer(){};
-        ~PaiOptimizer();
+        ~PaiOptimizer(){delete mRand_; delete mPrng_;};
         PaiPubKey *mPaiPubKey_;
         Rand *mRand_;
         PRNG *mPrng_;
-        std::vector<std::unique_ptr<crypInt >> mEncPreCompTab_g216;
-        std::vector<std::unique_ptr<crypInt > > mEncPreCompTab_g;
-        std::vector<std::unique_ptr<crypInt > > mNoiPreCompTab;
+        std::vector<BInt> mEncPreCompTab_g216;
+        std::vector<BInt > mEncPreCompTab_g;
+        std::vector<BInt > mNoiPreCompTab;
     };
 } // namespace CoJoin

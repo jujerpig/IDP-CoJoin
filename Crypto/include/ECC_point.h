@@ -1,6 +1,6 @@
 #pragma once
 #include<openssl/ec.h>
-#include"crypInt.h"
+#include"../../Common/include/sslBn.h"
 namespace CoJoin
 {   class ECC_field;
 
@@ -22,13 +22,13 @@ namespace CoJoin
 
         EC_POINT * GetOriginal() const ;
 
-        EC_point operator*(crypInt* bn);// point * num
+        EC_point operator*(const  sslBN& num);// point * num
 
         EC_point operator+(const EC_point & other);
 
         EC_point operator=(const EC_point &other);
 
-        void operator *= (crypInt * num);
+        void operator *= (const sslBN& num);
 
         int operator==(const EC_point &other);
 

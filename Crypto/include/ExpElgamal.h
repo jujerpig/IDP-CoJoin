@@ -7,32 +7,29 @@
 namespace CoJoin{
     class ExpElgamal{
         public:
-        ExpElgamal(){
-            mECField_=new ECC_field();
+        ExpElgamal():mECField_(new ECC_field),mPubKey_(mECField_){
             mPriKey_=mECField_->Get_rnd_num();
-            mPubKey_=std::make_unique<EC_point>(mECField_);
-           ( *mPubKey_) = (mECField_->GetGenerator()* mPriKey_.get());
+            mPubKey_= (mECField_->GetGenerator()* mPriKey_);
         }
-
-
         ~ExpElgamal(){
           delete mECField_;
         }
         
-        const EC_point * GetPubKey(){
-            return mPubKey_.get();
+        const EC_point&  GetPubKey(){
+            return mPubKey_;
         }
 
-        std::pair<EC_point,EC_point> Elg_exp_enc(crypInt * plaintext);
+        std::pair<EC_point,EC_point> Elg_exp_enc(sslBN plaintext);
 
 
         bool DecIsZero(std::pair<EC_point,EC_point> & cyphertext);
 
         void ReRandCyp(std::pair<EC_point,EC_point> & cyphertext);
 
-        std::unique_ptr<EC_point> mPubKey_;
+        
         private:
         ECC_field *mECField_;
-        std::unique_ptr<crypInt> mPriKey_;
+        sslBN mPriKey_;
+        EC_point mPubKey_;
     };
 }
