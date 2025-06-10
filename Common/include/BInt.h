@@ -25,7 +25,7 @@ class BInt{
     }
     BInt(){};
     ~BInt(){}; 
-    BInt operator- (const BInt &other);
+    BInt operator- (const BInt &other)const;
     BInt operator% (const BInt &other);
     BInt operator+ (const int &v){
         return BInt(mMpz_+mpz_class(v));
@@ -36,11 +36,11 @@ class BInt{
     bool operator==(const BInt &other);
     void operator=(const BInt &other);
     void operator=(BInt && other);
+    BInt operator/(const BInt& other);
     BInt powm( const BInt& num, const BInt& mod);
     std::vector<u8>  export_to_bytes() const;
-
     bool import_from_bytes(u8 *buf, int length) ;
-    BInt inverse(const BInt& source, const BInt& mod);
+    BInt inverse( const BInt& mod);
     mpz_class GetOriginal() const{
         return mMpz_;
     };

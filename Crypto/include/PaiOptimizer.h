@@ -9,9 +9,10 @@ namespace CoJoin
     class PRNG;
     class PaiOptimizer{
         public:
-        static PaiOptimizer* CreateOptimizer(PaiPubKey *other, int seed);
+        static PaiOptimizer* CreateOptimizer(PaiPubKey *pk, int seed);
         BInt EncMsg(const BInt &msg);
         BInt GenNoise();
+        BInt Compute_gm(const BInt& msg);
         private:
         PaiOptimizer(){};
         ~PaiOptimizer(){delete mRand_; delete mPrng_;};

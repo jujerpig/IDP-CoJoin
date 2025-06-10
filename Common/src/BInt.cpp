@@ -20,7 +20,7 @@ BInt BInt::operator+ (const BInt &other)
     return BInt(mMpz_+other.GetOriginal());
 }
 
-BInt  BInt::operator- (const BInt &other){
+BInt  BInt::operator- (const BInt &other) const{
     return BInt(mMpz_-other.GetOriginal());
 }
 
@@ -33,10 +33,15 @@ BInt BInt::operator* (const BInt &other){
 void BInt::operator*= (const BInt &other){
     mpz_mul(mMpz_.get_mpz_t(),mMpz_.get_mpz_t(),other.mMpz_.get_mpz_t());
 }
-BInt BInt::inverse(const BInt& source, const BInt& mod){
+BInt BInt::operator/(const BInt& other){
     BInt res;
-    mpz_invert(res.GetOriginal().get_mpz_t(),source.GetOriginal().get_mpz_t(), 
-                mod.GetOriginal().get_mpz_t());
+    mpz_div(res.mMpz_.get_mpz_t(),mMpz_.get_mpz_t(),other.mMpz_.get_mpz_t());
+    return res;
+}
+BInt BInt::inverse( const BInt& mod){
+    BInt res;
+    mpz_invert(res.mMpz_.get_mpz_t(),mMpz_.get_mpz_t(), 
+                mod.mMpz_.get_mpz_t());
     return res;
 }
 

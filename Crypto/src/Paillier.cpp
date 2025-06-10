@@ -1,5 +1,5 @@
 #include"../include/Paillier.h"
-#include"PaiOptimizer.h"
+#include"../include/PaiOptimizer.h"
 #include<iostream>
 namespace CoJoin
 {
@@ -10,13 +10,12 @@ namespace CoJoin
     void find_gen_to_p(BInt &g, BInt &p, BInt &order, Rand *rand){
         std::cout<<"start generate..."<<std::endl;
         auto alpha = rand->GetRandUnderBits(256);
-        alpha.PrintHex();
         mpz_nextprime(alpha.GetOriginal().get_mpz_t(), alpha.GetConstOriginal().get_mpz_t());
-        auto q1 = rand->GetRandUnderBits(256);
+        auto q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/2);
         mpz_nextprime(q1.GetOriginal().get_mpz_t(), q1.GetOriginal().get_mpz_t());
         std::cout<<"find prime p1..."<<std::endl;
         while(!is_prime(q1 * alpha + BInt(1))){
-            q1 = rand->GetRandUnderBits(256);
+            q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/2);
             mpz_nextprime(q1.GetOriginal().get_mpz_t(), q1.GetOriginal().get_mpz_t());
         }
         std::cout<<"found prime p1"<<std::endl;
@@ -33,15 +32,48 @@ namespace CoJoin
         order = std::move(alpha);
     }
     
+    BInt mu(const BInt& x, const BInt& n){
+        return (x-BInt(1))/n;
+    }//(x-1)/n
 
-    void Paillier::KeyGen(PaiPubKey* pubKey, PaiPriKey* PriKey){
-            auto p1 = mRand_->GetRandUnderBits(512).get();
-            BInt p;
-            mpz_nextprime(p.GetOriginal().get_mpz_t(),((BInt*)p1)->GetOriginal().get_mpz_t());
-            
+    void Paillier::KeyGen(PaiPubKey& pubKey, PaiPriKey& PriKey){
+        BInt g1, g2, p1, p2, alpha1, alpha2;
+        find_gen_to_p(g1,p1,alpha1,mRand_);
+        find_gen_to_p(g2,p2,alpha2,mRand_);
+        while(p2==p1){
+            std::cout<<"p2 == p1, refind p2..."<<std::endl;
+            find_gen_to_p(g2,p2,alpha2,mRand_);
+        }
+        BInt n = p1 * p2;
+        BInt g = (g1*p2*p2.inverse(p1)+ g2*p1*p1.inverse(p2))% n;
+        BInt alpha = alpha1 * alpha2;
+        pubKey.g = g;
+        pubKey.n2 = n*n;
+        pubKey.n = n;
+        PriKey.g = g;
+        PriKey.p = p1;
+        PriKey.q = p2;
+        PriKey.alpha = alpha; 
+        PriKey.n = n;
+        PriKey.n2 = n*n;    
     }
-        std::unique_ptr<crypInt> Enc(crypInt * pla, PaiPubKey *pubKey, Rand * rand, PaiOptimizer* opt);
-        std::unique_ptr<crypInt> Dec(crypInt * cyp, PaiPriKey *priKey, Rand * rand);
-        std::unique_ptr<crypInt> HomAdd(crypInt * cyp, crypInt *num, PaiPubKey *pubKey, Rand *rand, PaiOptimizer* opt);
-        void RefreshCyp(crypInt * cyp, Rand *rand);    
+        BInt Paillier::Enc(BInt& pla, PaiOptimizer* opt){
+            return opt->EncMsg(pla);
+        }
+        BInt Paillier::Dec(BInt& cyp, PaiPriKey &priKey){
+            BInt& g = priKey.g;
+            BInt& alpha = priKey.alpha;
+            BInt& n2 = priKey.n2;
+            BInt& n = priKey.n;
+            auto part1 = mu(cyp.powm(priKey.alpha,n2),n);
+            auto part2 = mu((g.powm(alpha,n2)),n).inverse(n);
+            return (part1*part2)% n;
+        }
+        BInt Paillier::HomAdd(BInt& cyp, const BInt& m, PaiOptimizer* opt){
+            BInt gm = opt->Compute_gm(m);
+            return cyp * gm;
+        }
+        void Paillier::RefreshCyp(BInt& cyp, PaiOptimizer* opt){
+           cyp*=opt->GenNoise();
+        }  
 } // namespace CoJoin

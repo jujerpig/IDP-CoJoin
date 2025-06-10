@@ -7,7 +7,7 @@ namespace CoJoin
 {
     class PaiOptimizer;
     struct PaiPriKey{
-       BInt n, p, q, g, lambda;
+       BInt n, p, q, g, alpha, n2;
     };
     struct PaiPubKey
     {
@@ -51,10 +51,10 @@ namespace CoJoin
             delete mRand_;
         }
         void KeyGen(PaiPubKey& pubKey, PaiPriKey& PriKey);
-        BInt Enc(BInt& pla, PaiPubKey &pubKey, PaiOptimizer* opt);
+        BInt Enc(BInt& pla,  PaiOptimizer* opt);
         BInt Dec(BInt& cyp, PaiPriKey &priKey);
-        BInt HomAdd(BInt& cyp, const BInt& num, PaiPubKey &pubKey, PaiOptimizer* opt);
-        void RefreshCyp(BInt& cyp);
+        BInt HomAdd(BInt& cyp, const BInt& num, PaiOptimizer* opt);
+        void RefreshCyp(BInt& cyp, PaiOptimizer* opt);
         private:
         Rand *mRand_;
     };

@@ -18,4 +18,5 @@ inline block set_block_from_int(const int &v){
 #define MAX_NOISE_NUM 65536
 #define MAX_NOISE_NUM_BIT_LEN 16;
 #define NUM_CHOICE_NOISE 5
+#define SECURITY_PARAMETER 1024
 }
