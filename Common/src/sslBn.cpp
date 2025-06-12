@@ -47,6 +47,16 @@ namespace CoJoin{
         return byteVec;
     }
 
+    bool sslBN::export_to_bytes(u8* buf, int len){
+        int required_bytes=BN_num_bytes(mBN_);
+        if(len<required_bytes){
+            return false;
+        }
+        BN_bn2bin(mBN_,buf);
+        reverse_byte_stream(buf,required_bytes);
+        return true;
+    }
+
     bool sslBN::import_from_bytes(u8 *buf, int length){
         if(buf==nullptr){
             return false;
@@ -64,5 +74,8 @@ namespace CoJoin{
         char *dec_str=BN_bn2dec(mBN_);
         std::cout << dec_str << std::endl;
         OPENSSL_free(dec_str); 
+    }
+    size_t sslBN::GetByteLen(){
+        return BN_num_bytes(mBN_);
     }
 }

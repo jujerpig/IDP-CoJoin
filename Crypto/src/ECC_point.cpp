@@ -63,7 +63,34 @@ namespace CoJoin
             return EC_POINT_cmp(mField_->GetGroup(),mPoint_, other.mPoint_,get_ctx());
         }
 
-       
+        bool EC_point::export_to_bytes(u8 * buf, int len){
+            int fieldlen = mField_->GetFieldByteLen();
+            if(len < fieldlen*2){
+                return false;
+            }
+            sslBN x,y;
+            getXY(x,y);
+            x.export_to_bytes(buf,fieldlen);
+            y.export_to_bytes(buf+fieldlen,fieldlen);
+            return true;
+        }
+        bool EC_point::export_x_to_bytes(u8 * buf, int len){
+            int fieldlen= mField_->GetFieldByteLen();
+            if(len < fieldlen){
+                return false;
+            }
+            sslBN x,y;
+            getXY(x,y);
+            x.export_to_bytes(buf,fieldlen);
+            return true;
+        }
+        bool EC_point::getXY(sslBN& x, sslBN& y){
+            if (!EC_POINT_get_affine_coordinates_GFp(mField_->GetGroup(), mPoint_, x.GetOriginal(), y.GetOriginal(), get_ctx())) {
+                return false;
+            }
+            return true;
+        }
+
         void EC_point::PrintPoint(){
             if (!mPoint_ || !mField_) {
                 std::cout << "Point or field is null!\n";

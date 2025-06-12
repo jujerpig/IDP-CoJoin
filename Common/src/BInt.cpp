@@ -76,4 +76,7 @@ std::vector<u8> BInt::export_to_bytes()const{
     mpz_export(byteVec.data(),&required_bytes,-1,1,1,0,mMpz_.get_mpz_t());
     return byteVec;
 }
+size_t BInt::GetByteLen(){
+    return(mpz_sizeinbase(mMpz_.get_mpz_t(),2)+7)/8;
+}
 }

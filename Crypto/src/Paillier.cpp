@@ -9,13 +9,13 @@ namespace CoJoin
 
     void find_gen_to_p(BInt &g, BInt &p, BInt &order, Rand *rand){
         std::cout<<"start generate..."<<std::endl;
-        auto alpha = rand->GetRandUnderBits(256);
+        auto alpha = rand->GetRandUnderBits(SECURITY_PARAMETER/4);
         mpz_nextprime(alpha.GetOriginal().get_mpz_t(), alpha.GetConstOriginal().get_mpz_t());
-        auto q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/2);
+        auto q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/4);
         mpz_nextprime(q1.GetOriginal().get_mpz_t(), q1.GetOriginal().get_mpz_t());
         std::cout<<"find prime p1..."<<std::endl;
         while(!is_prime(q1 * alpha + BInt(1))){
-            q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/2);
+            q1 = rand->GetRandUnderBits(SECURITY_PARAMETER/4);
             mpz_nextprime(q1.GetOriginal().get_mpz_t(), q1.GetOriginal().get_mpz_t());
         }
         std::cout<<"found prime p1"<<std::endl;

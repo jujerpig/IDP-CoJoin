@@ -39,6 +39,10 @@ namespace CoJoin{
             return mEC_field;
         }
 
+        int GetFieldByteLen(){
+            return (EC_GROUP_get_degree(mEC_field)+7)/8;
+        }
+
         private:
         EC_GROUP* mEC_field;
     };

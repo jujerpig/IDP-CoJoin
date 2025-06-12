@@ -50,6 +50,7 @@ class BInt{
     const mpz_class& GetConstOriginal()const {
         return mMpz_;
     }
+    size_t GetByteLen();
     void PrintHex();  
     void PrintInt();
 

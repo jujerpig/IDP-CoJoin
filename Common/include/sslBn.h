@@ -70,9 +70,11 @@ namespace CoJoin{
         bool operator==(const sslBN& other);
         sslBN powm( const sslBN& exp, const sslBN& mod);
         std::vector<u8>  export_to_bytes();
+        bool export_to_bytes(u8* buf, int len);
         bool import_from_bytes(u8 *buf, int length);
         void PrintHex();  
         void PrintInt();
+        size_t GetByteLen();
         private:
         BIGNUM *mBN_;
     };

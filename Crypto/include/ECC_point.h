@@ -34,6 +34,11 @@ namespace CoJoin
 
         void PrintPoint();
 
+        bool getXY(sslBN& x, sslBN& y);
+
+        bool export_to_bytes(u8 * buf, int len);
+
+        bool export_x_to_bytes(u8 * buf, int len);
         private:
         ECC_field *mField_;
         EC_POINT *mPoint_;
