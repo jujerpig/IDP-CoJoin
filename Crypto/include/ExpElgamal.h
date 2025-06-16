@@ -7,12 +7,12 @@
 namespace CoJoin{
     class ExpElgamal{
         public:
-        ExpElgamal():mECField_(new ECC_field),mPubKey_(mECField_){
+        ExpElgamal(ECC_field * field):mECField_(field),mPubKey_(mECField_){
             mPriKey_=mECField_->Get_rnd_num();
             mPubKey_= (mECField_->GetGenerator()* mPriKey_);
         }
         ~ExpElgamal(){
-          delete mECField_;
+          //delete mECField_;
         }
         
         const EC_point&  GetPubKey(){

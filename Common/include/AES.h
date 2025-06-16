@@ -7,6 +7,9 @@ class AES
 {
     public:
     AES(){};
+    AES(const block& key){
+        setKey(key);
+    }
     ~AES(){};
     block ecbEncBlock(const block & plaintext);
     void setKey(const block & userKey);

@@ -15,16 +15,16 @@ namespace CoJoin
         };
         ~BloomFilter(){};
         
-        u8& operator[](size_t idx){
+        u32& operator[](size_t idx){
             return mBF_.at(idx);
         }
-        bool insertItems(const std::vector<std::vector<block>>&hashs);
-        bool insertItem(const std::vector<block>&hashs);
+        bool insertItems(const std::vector<std::vector<block>>&hashs, const std::vector<u32>& targetVal);
+        bool insertItem(const std::vector<block>&hashs, const u32& targetVal);
         size_t hashQueryPos(const block& item);
-        u8 queryVal(const std::vector<block>&hashs);
+        u32 queryVal(const std::vector<block>&hashs);
         void fillEmptyBin();
         private:
-        std::vector<u8> mBF_;
+        std::vector<u32> mBF_;
         u64 mLength_;
         PRNG mPrng_;
         AES mAES_;

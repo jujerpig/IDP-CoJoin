@@ -5,13 +5,13 @@
 
 namespace CoJoin{
     #define DEFAULT_BUF_SIZE 64
-    const block ZeroBlock = _mm_set_epi64x(0, 0);
-    PRNG::PRNG():mBuffer_(DEFAULT_BUF_SIZE),
-                 mBlockIndex_(0),
-                 mByteIndex_(0),
-                 mByteCapacity_(sizeof(block) * DEFAULT_BUF_SIZE),
-                 mBlockIndexArray_(DEFAULT_BUF_SIZE,ZeroBlock)
-                {};
+     const block ZeroBlock = _mm_set_epi64x(0, 0);
+    // PRNG::PRNG():mBuffer_(DEFAULT_BUF_SIZE),
+    //              mBlockIndex_(0),
+    //              mByteIndex_(0),
+    //              mByteCapacity_(sizeof(block) * DEFAULT_BUF_SIZE),
+    //              mBlockIndexArray_(DEFAULT_BUF_SIZE,ZeroBlock)
+    //             {};
 
     PRNG::PRNG(const block & key):mBuffer_(DEFAULT_BUF_SIZE), 
                      mByteIndex_(0),
@@ -26,6 +26,11 @@ namespace CoJoin{
         u8 val=0;
         GetU8s(&val,1);
         return val; 
+    }
+    u32 PRNG::GetU32(){
+        u32 val=0;
+        GetU8s((u8*)(&val),4);
+        return val;
     }
 
     void PRNG::GetU8s(u8 * buf, u64 length)

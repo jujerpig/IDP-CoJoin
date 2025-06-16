@@ -2,15 +2,19 @@
 #include<iostream>
 #include"../../Common/include/utils.h"
 namespace CoJoin{
-    bool BloomFilter::insertItems(const std::vector<std::vector<block>>&hashs){
+    bool BloomFilter::insertItems(const std::vector<std::vector<block>>&hashs, const std::vector<u32>& targetVal){
         int numItems=hashs.size();
         if(numItems==0){
             std::cout<<"hashs has no item"<<std::endl;
             return false;
         }
+        if(targetVal.size()!=numItems){
+            std::cout<<"the num of targetval is incorrect"<<std::endl;
+            return false;
+        }
         int numPos=hashs[0].size();
         for(int i=0;i<numItems;++i){
-            u8 finalShare=0;
+            u32 finalShare=targetVal[i];
             int slot=-1;
             for(int j=0;j<numPos;++j){
                 int pos=hashQueryPos(hashs[i][j]);
@@ -18,30 +22,40 @@ namespace CoJoin{
                     if(slot==-1){
                         slot=pos;
                     }else{
-                        u8 val=mPrng_.GetU8();
+                        u32 val=mPrng_.GetU32();
                         while(!val){
-                             val=mPrng_.GetU8();                  
+                             val=mPrng_.GetU32();                  
                         }
-                        mBF_[slot] = val;          
+                        mBF_[slot] = val;  
+                        //std::cout<<"write "<< (int)val<<" in "<< slot<<std::endl;        
                        finalShare -= mBF_[slot];
-                       slot=pos;
+                       //std::cout<<"the finalShare is reduced to: "<<(int)finalShare<<std::endl;
+                       if(slot != pos){
+                         slot=pos;
+                       }else{
+                        finalShare -= mBF_[slot];
+                        slot = -1;
+                       }      
                     }
                 }else{
                     finalShare -= mBF_[pos];
+                    //std::cout<<"pos "<<pos<<" is occupied"<<std::endl;
+                    //std::cout<<"the finalShare is reduced to: "<<(int)finalShare<<std::endl;
                 }
             }
             if(slot!=-1){
                 mBF_[slot] = finalShare;
+                //std::cout<<"write "<< (int)finalShare<<" in "<< slot<<" this is the final"<<std::endl;
             }else{
-                std::cout<<"insert BF failed"<<std::endl;
+                //std::cout<<"insert BF failed"<<std::endl;
                 return false;          
             }
         }
         return true;  
     }
 
-    bool BloomFilter::insertItem(const std::vector<block>&hashs){
-        return insertItems({hashs});
+    bool BloomFilter::insertItem(const std::vector<block>&hashs, const u32& targetVal){
+        return insertItems({hashs},{targetVal});
     }
 
     size_t BloomFilter::hashQueryPos(const block& hashitem){
@@ -51,10 +65,12 @@ namespace CoJoin{
        return (*p)%mLength_;
     }
 
-    u8 BloomFilter::queryVal(const std::vector<block>&hashs){
-        u8 v=0;
+    u32 BloomFilter::queryVal(const std::vector<block>&hashs){
+        u32 v=0;
         for(int i=0;i<hashs.size();++i){
-            v+=mBF_[hashQueryPos(hashs[i])];
+            auto idx = hashQueryPos(hashs[i]);
+            v+=mBF_[idx];
+            //std::cout<<"pos: "<<idx<<" val: "<<(int)mBF_[idx]<<std::endl;
         }
         return v;
     }
@@ -62,7 +78,7 @@ namespace CoJoin{
     void BloomFilter::fillEmptyBin(){
         for(auto &v:mBF_){
             if(!v){
-                v=mPrng_.GetU8();
+                v=mPrng_.GetU32();
             }
         }
     }
