@@ -28,12 +28,22 @@ namespace CoJoin{
             u8 * ptr=(u8 *)(&b);
             import_from_bytes(ptr,16);
         }
-        sslBN( BIGNUM* &other){ 
+
+        sslBN( BIGNUM* other){ 
             if(other != nullptr){
                 mBN_ = other;
                 other = nullptr;
             }else{
                 mBN_ = BN_new(); 
+            }
+        }
+
+        sslBN(const BIGNUM* other){ 
+            mBN_=BN_new(); 
+            if (other != nullptr){
+                if (!BN_copy(mBN_,other)){
+                std::__throw_bad_alloc();
+                }
             }
         }
        
@@ -63,18 +73,31 @@ namespace CoJoin{
             }
         }
         void operator=(const sslBN& other);
+
         void operator=(sslBN&& other);
+
         sslBN operator+(const sslBN& num);
+
         sslBN operator*(const sslBN& num);
+
         sslBN operator%(const sslBN& mod);
+
         bool operator==(const sslBN& other);
+
         sslBN powm( const sslBN& exp, const sslBN& mod);
+
         std::vector<u8>  export_to_bytes();
+
         bool export_to_bytes(u8* buf, int len);
+
         bool import_from_bytes(u8 *buf, int length);
+
         void PrintHex();  
+
         void PrintInt();
+
         size_t GetByteLen();
+
         private:
         BIGNUM *mBN_;
     };

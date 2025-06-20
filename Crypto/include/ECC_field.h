@@ -26,9 +26,8 @@ namespace CoJoin{
         
         EC_point Get_rnd_point(){
             auto num = Get_rnd_num();
-            EC_point res(this);
-            EC_POINT_mul(mEC_field,res.GetOriginal(),num.GetOriginal(),NULL,NULL,get_ctx());
-            return res;
+            auto g = GetGenerator();
+            return g * num;
         }
         
         EC_point GetGenerator(){
@@ -41,6 +40,14 @@ namespace CoJoin{
 
         int GetFieldByteLen(){
             return (EC_GROUP_get_degree(mEC_field)+7)/8;
+        }
+
+        int GetExportByteLen(){
+            return 2 * GetFieldByteLen();
+        }
+
+        sslBN GetOrder(){
+            return sslBN(EC_GROUP_get0_order(mEC_field));
         }
 
         private:
