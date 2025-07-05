@@ -10,29 +10,27 @@ namespace CoJoin
     #ifndef MSG
     #define MSG
     struct msg{
-    msg(ECC_field* field, size_t num_feats): enc_query_id({EC_point(field),EC_point(field)}){
-        enc_query_id.first.SetInfinity();
-        enc_query_id.second.SetInfinity();
+    msg(size_t num_feats): enc_query_id(1){        
         enc_query_shares.reserve(num_feats);
         for(int i = 0; i< num_feats; ++i){
             enc_query_shares.push_back({BInt(1),BInt(1)});
         }
     }
-    std::pair<EC_point, EC_point> enc_query_id;
+    BInt enc_query_id;
     std::vector<std::pair<BInt, BInt>> enc_query_shares;
    };
    #endif
    
     inline std::vector<u8> export_msg_to_bytes(msg& m){
-        auto point_byte_len = m.enc_query_id.first.GetField()->GetExportByteLen();
-        auto enc_id_byte_len = point_byte_len * 2;
+        auto enc_id_byte_len = PAILLIER_FE_BYTE_LEN;
         auto enc_feat_byte_len = m.enc_query_shares.size() * 2 * PAILLIER_FE_BYTE_LEN;
         std::vector<u8> buf(enc_id_byte_len + enc_feat_byte_len + 4, 0);
         ByteStream bs(buf.data(), buf.size());
-        bs.WritePoint(m.enc_query_id.first);
+        bs.WritePaiCyp(m.enc_query_id);
+       // std::cout<<"client msg encIntersectionInfo is:";
+        //m.enc_query_id.PrintHex();
         //std::cout<<"client msg: c1: ";
         //m.enc_query_id.first.PrintPoint();
-        bs.WritePoint(m.enc_query_id.second);
         //std::cout<<"client msg: c2: ";
        // m.enc_query_id.second.PrintPoint();
         bs.WriteU32(m.enc_query_shares.size());
@@ -56,10 +54,10 @@ namespace CoJoin
     }
 
     inline u32 BInt2U32(const BInt& num){
-        auto buf = num.export_to_bytes();
-        u32 res;
-        std::memcpy(&res, buf.data(), 4);
-        return res;
-    }
+    auto buf = num.export_to_bytes();
+    u32 res;
+    std::memcpy(&res, buf.data(), 4);
+    return res;
+}
 
 } // namespace CoJoin

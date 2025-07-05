@@ -55,6 +55,7 @@ namespace CoJoin
         BInt Dec(const BInt& cyp, PaiPriKey &priKey);
         BInt HomAdd(const BInt& cyp, const BInt& num, PaiOptimizer* opt);
         void RefreshCyp(BInt& cyp, PaiOptimizer* opt);
+        bool DecIsZero(const BInt& cyp, PaiPriKey &priKey);
         private:
         Rand *mRand_;
     };

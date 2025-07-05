@@ -8,7 +8,7 @@
 #include "../../Common/include/utils.h"
 
 namespace CoJoin
-{
+{   
     class BloomFilter{
         public:
         BloomFilter(int size):mLength_(size),mPrng_(set_block_from_int(32141 + rand())){
@@ -46,7 +46,14 @@ namespace CoJoin
 
         void fillEmptyBin();
 
+        void PrintInsertPath(){
+            for (auto &idx :  mInsertPath) {
+                std::cout<< idx.first << ":"<<idx.second<<" ";
+            }
+            std::cout<<std::endl;
+        }
         private:
+        std::vector<std::pair<u32,u32>> mInsertPath;
         std::vector<u32> mBF_;
         u64 mLength_;
         PRNG mPrng_;

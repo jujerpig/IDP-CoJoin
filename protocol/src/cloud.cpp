@@ -1,3 +1,4 @@
+#include <queue>
 #include "../include/cloud.h"
 #include "../include/utils.h"
 
@@ -60,7 +61,6 @@ namespace CoJoin
                 return;
             }
         }
-        std::cout<<"the bytelen of n2 is "<< mSk.n2.GetByteLen()<<std::endl;
         std::cout<<"merge the id bfs of these parties"<<std::endl;
         //merge the id bfs of these parties
         std::vector<u32> mergedBFs;
@@ -73,17 +73,17 @@ namespace CoJoin
         }
         std::cout<<"encrypt the merged id bfs"<<std::endl;
         //encrypt the merged id bfs
-        std::vector<std::pair<EC_point, EC_point>> enc_id_bf;
+        std::vector<BInt> enc_id_bf;
         enc_id_bf.reserve(BF_LENGTH);
         for (int i = 0; i < BF_LENGTH; ++i){
-            enc_id_bf.push_back(mElg.Elg_exp_enc(sslBN(mergedBFs[i])));
+            enc_id_bf.push_back(mPai.Enc(BInt(mergedBFs[i]), mPaiOpt));
         }
-        std::vector<u8> sendBuf(BF_LENGTH * 2 * mECField.GetExportByteLen(), 0);
+        std::vector<u8> sendBuf(BF_LENGTH * PAILLIER_FE_BYTE_LEN, 0);
         mBs.Open(sendBuf.data(), sendBuf.size());
-        for (auto &pair : enc_id_bf){
-            mBs.WritePoint(pair.first);
-            mBs.WritePoint(pair.second);
+        for (auto &cyp : enc_id_bf){
+            mBs.WritePaiCyp(cyp);
         }
+        mBs.Open(sendBuf.data(), sendBuf.size());
         ep.Send(sendBuf);
         u32 numFeatBFs = 0;
         std::cout<<"send the number of feature bfs"<<std::endl;
@@ -131,37 +131,42 @@ namespace CoJoin
             std::cout<<"cloud received msgBuf: "<<std::endl;
             mBs.Open(msgBuf.data(), msgBuf.size());
             std::cout<<"msgbuf size is: "<<msgBuf.size()<<std::endl;
-            auto c1 = mBs.ReadPoint(&mECField);
-            //c1.PrintPoint();
-            auto c2 = mBs.ReadPoint(&mECField);
-            //c2.PrintPoint();
-            std::cout<<"is intersection?: "<<mElg.DecIsZero({c1,c2})<<std::endl;
-            if (mElg.DecIsZero({std::move(c1),std::move(c2)})){
+            auto encIntersectionInfo = mBs.ReadPaiCyp();
+            //std::cout<<"cloud encIntersectionInfo is: ";
+            //encIntersectionInfo.PrintHex();
+            //std::cout<<"is intersection?: "<<mPai.DecIsZero(encIntersectionInfo, mSk)<<std::endl;
+            std::queue<std::vector<u8>> sendQue;
+            if (mPai.DecIsZero(encIntersectionInfo, mSk)){
                 std::cout<<"this is an intersection, compute shares..."<<std::endl;
                 auto numSharePairs = mBs.ReadU32();
                 std::vector<u32> intersectionShares;
                 std::vector<u8> sendBuf;
                 intersectionShares.reserve(numSharePairs);
-                sendBuf.reserve(PAILLIER_FE_BYTE_LEN * numSharePairs);
-                int ptr = 0, stride = PAILLIER_FE_BYTE_LEN;
-                 std::cout<<"send enc shares..."<<std::endl;
+                sendBuf.resize(PAILLIER_FE_BYTE_LEN * numSharePairs, 0);
+                std::cout<<"send enc shares..."<<std::endl;
+                ByteStream bs(sendBuf.data(),sendBuf.size());
                 for (int j = 0; j < numSharePairs; ++j){
                     auto enc_shar1 = mBs.ReadPaiCyp();
                     auto enc_shar2 = mBs.ReadPaiCyp();
                     std::cout<<"dec shares..."<<std::endl;
                     auto shar2= mPai.Dec(enc_shar2, mSk);
                     auto r = mPrng.GetU32();
-                    u32 mod = (u32)0 -(u32)1;
-                    auto neg_r = mod -r;
+                    auto neg_r = Z_2_32 -r;
                     enc_shar1 *= mPk.g.powm(BInt(r), mPk.n2);
                     enc_shar1 %= mPk.n2;
                     auto u32Shar2 = BInt2U32(shar2);
-                    intersectionShares.push_back(u32Shar2);
-                    enc_shar1.export_to_bytes(sendBuf.data() + ptr, stride);
-                    ptr += stride;
+                    intersectionShares.push_back(u32Shar2 + neg_r);
+                    //intersectionShares.push_back(u32Shar2);
+                    bs.WritePaiCyp(enc_shar1);
                 }
-                ep.Send(sendBuf);
+                mIntersectionFeatShares.push_back(intersectionShares);
+                sendQue.push(std::move(sendBuf));
                 std::cout<<"cloud finish data join "<<std::endl;
+            }
+            send_u32(ep, sendQue.size());
+            while (!sendQue.empty()){
+                ep.Send(sendQue.front());
+                sendQue.pop();
             }
         }
     }

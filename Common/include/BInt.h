@@ -19,7 +19,11 @@ class BInt{
     BInt(mpz_class&& mpz_val):mMpz_(std::move(mpz_val)){}
 
     BInt(const int &v){
-        mMpz_=v;
+        mMpz_= v;
+    }
+    
+    BInt(const long& v){
+        mMpz_ = v;
     }
 
     BInt(const u32 &v){

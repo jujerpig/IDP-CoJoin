@@ -12,7 +12,7 @@ void BInt::operator=(BInt && other){
 }
 
 bool BInt::operator== (const BInt &other){
-    return mMpz_==other.GetOriginal();
+    return mMpz_== other.GetOriginal();
 }
 
 BInt BInt::operator+ (const BInt &other)const{

@@ -91,6 +91,7 @@ namespace CoJoin
                 return;
             }
             cyp.export_to_bytes(&mData[mPos], PAILLIER_FE_BYTE_LEN);
+            mPos += PAILLIER_FE_BYTE_LEN;
         }
 
         void Open(u8* data, size_t len){

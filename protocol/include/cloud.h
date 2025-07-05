@@ -50,6 +50,10 @@ namespace CoJoin
             }
         }
 
+        std::vector<std::vector<u32>>& GetFinalShares(){
+            return mIntersectionFeatShares;
+        }
+
         private:
         cloud(int numParties, std::vector<EndPoint>& B): mNumParties(numParties), mEndpoint(std::move(B)), mElg(&mECField), mPrng(set_block_from_int(3215)) {
             mData.resize(numParties);

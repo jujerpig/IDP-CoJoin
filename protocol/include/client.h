@@ -1,5 +1,6 @@
 #pragma once
 #include<vector>
+#include<string>
 #include<unordered_map>
 #include"ByteChannel.h"
 #include"../../Crypto/include/Paillier.h"
@@ -22,11 +23,11 @@ namespace CoJoin
 
         CreateClient(const std::vector<block>&IDs, 
             const std::vector<std::vector<u32>>&feat, int numPriSeeds, 
-            bool is_leader, EndPoint& A){
+            bool is_leader, EndPoint& A, const std::string& cid){
             if(IDs.size() <= 0 || feat.size() < 0 || numPriSeeds < 8){
                 return nullptr;
             }
-            return new Client(IDs, feat, numPriSeeds, is_leader, A);
+            return new Client(IDs, feat, numPriSeeds, is_leader, A, cid);
         }
         
         void GenInitPara();// generate pk and sk for paillier cryptosystem, pk sk for ExpElgamal, and  pk sk for DH keyexchange
@@ -43,7 +44,7 @@ namespace CoJoin
 
         void Outsource_Feat_BFs();
 
-        void ConstMsg(std::vector<std::pair<EC_point, EC_point>>& id_bf, std::vector<std::vector<BInt>> feat_bfs);
+        void ConstMsg(std::vector<BInt>& id_bf, std::vector<std::vector<BInt>> feat_bfs);
 
         void DecJoinedData(std::vector<BInt>& enc_feats);
 
@@ -71,8 +72,12 @@ namespace CoJoin
             return mFeatBF;
         }
        
-        std::vector<std::vector<block>> GetHashsID(){
+        std::vector<std::vector<block>>& GetHashsID(){
             return mHashsID;
+        }
+
+        std::vector<std::vector<u32>>& GetFinalShares(){
+            return mIntersectionFeatShares;
         }
 
         void PrintIDBf(){
@@ -94,14 +99,16 @@ namespace CoJoin
                 delete bf;
             }
         }
-        ExpElgamal* mElg;
+        std::string mCid;
         private:
         Client(const std::vector<block>&IDs, const std::vector<std::vector<u32>>&feat, 
             int numPriSeeds, 
-            bool is_leader, EndPoint& A):mLeader(is_leader), mNumPriSeeds(numPriSeeds), mEndPoint(std::move(A)), mPrng(set_block_from_int(5125)) {          
+            bool is_leader, EndPoint& A, const std::string& cid):mLeader(is_leader), mNumPriSeeds(numPriSeeds), mEndPoint(std::move(A)), mPrng(set_block_from_int(5125)), mCid(cid) {          
             mInputIDs = std::move(IDs);
             mFeatures = std::move(feat);
+            mIntersectionFeatShares.reserve(mInputIDs.size());
         }
+        ExpElgamal* mElg;
         EndPoint mEndPoint;
         int mNumPriSeeds;
         std::unordered_map<int,std::vector<block>> mIDs2MapSeeds;
@@ -121,5 +128,6 @@ namespace CoJoin
         Time mTimer;
         AES mAES;
         PRNG mPrng;
+        std::vector<std::vector<u32>> mIntersectionFeatShares;
     };
 } // namespace CoJoin
