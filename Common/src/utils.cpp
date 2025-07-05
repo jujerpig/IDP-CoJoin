@@ -33,5 +33,16 @@ void reverse_byte_stream(u8 * buf, int length){
         *r--=tmp;
     }
 }
-
+int rand(){
+        std::random_device rd;
+ 
+    // 创建一个基于Mersenne Twister算法的随机数生成器
+    std::mt19937 gen(rd());
+ 
+    // 定义一个均匀分布的整数范围，例如从1到100
+    std::uniform_int_distribution<> dis(1, 100);
+ 
+    // 使用分布对象和随机数生成器生成一个随机整数
+    return dis(gen);
+}
 }

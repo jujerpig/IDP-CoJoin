@@ -31,7 +31,7 @@ namespace CoJoin{
         }
         
         EC_point GetGenerator(){
-            return EC_point(this,EC_GROUP_get0_generator(mEC_field));
+            return EC_point(this, EC_GROUP_get0_generator(mEC_field));
         }
         
         EC_GROUP* GetGroup() const {

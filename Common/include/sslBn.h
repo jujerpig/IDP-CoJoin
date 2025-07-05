@@ -1,5 +1,6 @@
 #pragma once
 #include "openssl/bn.h"
+#include <iostream>
 #include "../../Crypto/include/crypInt.h"
 namespace CoJoin{
     struct BN_CTX_Deleter {
@@ -18,6 +19,11 @@ namespace CoJoin{
             mBN_=BN_new();
         }
 
+        sslBN(const u32& v){
+            mBN_=BN_new();
+            BN_set_word(mBN_,v);
+        }
+        
         sslBN(const int& v){
             mBN_=BN_new();
             BN_set_word(mBN_,v);
@@ -42,6 +48,7 @@ namespace CoJoin{
             mBN_=BN_new(); 
             if (other != nullptr){
                 if (!BN_copy(mBN_,other)){
+                std::cout<< "sslBN copy failed!" << std::endl;
                 std::__throw_bad_alloc();
                 }
             }
@@ -55,6 +62,7 @@ namespace CoJoin{
         sslBN(const sslBN & other) {
             mBN_=BN_new();            
             if(!BN_copy(mBN_,other.mBN_)){
+                std::cout<< "sslBN copy failed!" << std::endl;
                 std::__throw_bad_alloc();
             }
         }

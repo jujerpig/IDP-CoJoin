@@ -17,6 +17,6 @@ void mul(BigInt& src, const BigInt& n1, const BigInt& n2){
 
 template<typename BigInt>
 void mod(BigInt& src, const BigInt& n, const BigInt& mod){
-    src = n.mod(mod);
+    src = n%mod;
 }
 

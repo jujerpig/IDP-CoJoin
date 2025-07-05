@@ -51,9 +51,9 @@ namespace CoJoin
             delete mRand_;
         }
         void KeyGen(PaiPubKey& pubKey, PaiPriKey& PriKey);
-        BInt Enc(BInt& pla,  PaiOptimizer* opt);
-        BInt Dec(BInt& cyp, PaiPriKey &priKey);
-        BInt HomAdd(BInt& cyp, const BInt& num, PaiOptimizer* opt);
+        BInt Enc(const BInt& pla,  PaiOptimizer* opt);
+        BInt Dec(const BInt& cyp, PaiPriKey &priKey);
+        BInt HomAdd(const BInt& cyp, const BInt& num, PaiOptimizer* opt);
         void RefreshCyp(BInt& cyp, PaiOptimizer* opt);
         private:
         Rand *mRand_;

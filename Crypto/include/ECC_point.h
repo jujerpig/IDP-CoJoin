@@ -16,6 +16,8 @@ namespace CoJoin
         EC_point(EC_point&& other);
 
         ~EC_point();
+        
+        void SetInfinity();
 
         ECC_field * GetField();
 
@@ -24,6 +26,8 @@ namespace CoJoin
         EC_POINT * GetOriginal() const ;
 
         EC_point operator*(const  sslBN& num);// point * num
+
+        EC_point operator*(const  sslBN& num)const;// point * num
 
         EC_point operator/(const  sslBN& num); //point *  num^{-1}
 
@@ -34,6 +38,8 @@ namespace CoJoin
         EC_point& operator+=(const EC_point & other);
 
         EC_point operator=(const EC_point &other);
+
+        void operator=( EC_point &&other);
 
         void operator *= (const sslBN& num);
 

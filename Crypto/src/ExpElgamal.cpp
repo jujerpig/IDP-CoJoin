@@ -9,11 +9,12 @@ namespace CoJoin{
         return {cyp1,cyp2};
     }
 
-    bool ExpElgamal::DecIsZero(std::pair<EC_point,EC_point> & cyphertext){
+    bool ExpElgamal::DecIsZero(const std::pair<EC_point,EC_point> & cyphertext){
          
-        return (cyphertext.first * mPriKey_ == cyphertext.second)== 0;
+        return (cyphertext.first * mPriKey_) == cyphertext.second;
     }
-    
+
+ 
     void ExpElgamal::ReRandCyp(std::pair<EC_point,EC_point> & cyphertext){
         auto r = mECField_->Get_rnd_num();
         cyphertext.first  *= r;

@@ -4,6 +4,10 @@
 
 namespace CoJoin
 {
+        void EC_point::SetInfinity(){
+             EC_POINT_set_to_infinity(mField_->GetGroup(), mPoint_);
+        }
+
         EC_point::EC_point(ECC_field *ef): mField_(ef){
             mPoint_=EC_POINT_new(mField_->GetGroup());
         }
@@ -14,16 +18,21 @@ namespace CoJoin
         }
 
         EC_point::EC_point(EC_point &other):mField_(other.mField_){
+            //std::cout<<"copying point from other"<<std::endl;
             mPoint_=EC_POINT_new(mField_->GetGroup());
             EC_POINT_copy(mPoint_,other.mPoint_);
         }
 
         EC_point::EC_point(EC_point&& other): mField_(other.mField_), mPoint_(other.mPoint_){
+            //std::cout<<"move point from other"<<std::endl;
             other.mPoint_=nullptr;
         }
 
         EC_point::~EC_point(){
-            EC_POINT_free(mPoint_);
+            //std::cout<<"delete ec_point.."<<std::endl;
+            if(mPoint_ != nullptr){
+                EC_POINT_free(mPoint_);
+            } 
         }
 
         ECC_field * EC_point::GetField(){
@@ -40,10 +49,17 @@ namespace CoJoin
 
         EC_point EC_point::operator*(const sslBN& bn){
             EC_point res(mField_);
-            EC_POINT_mul(mField_->GetGroup(),res.GetOriginal(),NULL,mPoint_, 
+            EC_POINT_mul(mField_->GetGroup(), res.GetOriginal(), NULL, mPoint_, 
             bn.GetOriginal(),get_ctx());
             return res;
         }//point * num
+
+         EC_point EC_point::operator*(const sslBN& bn) const{
+            EC_point res(mField_);
+            EC_POINT_mul(mField_->GetGroup(), res.GetOriginal(), NULL, mPoint_, 
+            bn.GetOriginal(),get_ctx());
+            return res;
+        } //point * num
 
         EC_point EC_point::operator/(const  sslBN& num){
             sslBN inv_num;
@@ -78,12 +94,22 @@ namespace CoJoin
            return *this;    
         }
 
+        void EC_point::operator=( EC_point &&other){
+            if(mPoint_ != nullptr){
+                //std::cout<<"free old point"<<std::endl;
+                EC_POINT_free(mPoint_);
+            }
+            mPoint_ = other.mPoint_;
+            mField_ = other.mField_;
+            other.mPoint_ = nullptr;   
+        }
+
         void EC_point::operator *= (const sslBN & num){
             EC_POINT_mul(mField_->GetGroup(),mPoint_, NULL,mPoint_,num.GetOriginal(),get_ctx());
         }
 
         int EC_point::operator==(const EC_point &other){
-            return EC_POINT_cmp(mField_->GetGroup(),mPoint_, other.mPoint_,get_ctx());
+            return EC_POINT_cmp(mField_->GetGroup(),mPoint_, other.mPoint_,get_ctx()) == 0;
         }
 
         bool EC_point::export_to_bytes(u8 * buf, int len){

@@ -21,15 +21,16 @@ namespace CoJoin
        BInt& n2 = other->n2;
        auto g_216 = g.powm(BInt(65536),n2); 
        auto gn = g.powm(n,n2);
-       std::cout<<"create optimizer table..."<<std::endl;
+       //std::cout<<"create optimizer table..."<<std::endl;
        for (int i=0; i<MAX_MSG_SIZE;++i){
             opt->mEncPreCompTab_g[i] = g.powm(BInt(i),n2);
             opt->mEncPreCompTab_g216[i] = g_216.powm(BInt(i),n2);     
        }
-       std::cout<<"create noise table..."<<std::endl;
+       //std::cout<<"create noise table..."<<std::endl;
        for (int i = 0; i < MAX_NOISE_NUM; ++i){
          opt->mNoiPreCompTab[i] = gn.powm(opt->mRand_->GetRandUnderBits(100), n2);
        }
+       //std::cout<<"created noise table..."<<std::endl;
        return opt;
     }
     
@@ -49,11 +50,11 @@ namespace CoJoin
         size_t idx2 = (m&(0xffff));
         BInt part1 =  mEncPreCompTab_g216[idx1];
         BInt part2 =  mEncPreCompTab_g[idx2];
-        return part1 * part2;
+        return (part1 * part2) % mPaiPubKey_->n2 ;
     }
 
     BInt PaiOptimizer::EncMsg(const BInt& msg){
-        return  Compute_gm(msg) * (GenNoise());
+        return  (Compute_gm(msg) * (GenNoise()))% mPaiPubKey_->n2;
     }
    
 
@@ -65,6 +66,7 @@ namespace CoJoin
                 continue;
             }
             tmp *= mNoiPreCompTab[idx];
+            tmp %= mPaiPubKey_->n2;
         }
        return tmp;       
     }

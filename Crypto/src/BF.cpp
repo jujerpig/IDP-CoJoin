@@ -15,6 +15,7 @@ namespace CoJoin{
         int numPos=hashs[0].size();
         for(int i=0;i<numItems;++i){
             u32 finalShare=targetVal[i];
+            //std::cout<<"the finalshare is: "<<finalShare<<std::endl;
             int slot=-1;
             for(int j=0;j<numPos;++j){
                 int pos=hashQueryPos(hashs[i][j]);

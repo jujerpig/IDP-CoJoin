@@ -57,23 +57,24 @@ namespace CoJoin
         PriKey.n = n;
         PriKey.n2 = n*n;    
     }
-        BInt Paillier::Enc(BInt& pla, PaiOptimizer* opt){
+        BInt Paillier::Enc(const BInt& pla, PaiOptimizer* opt){
             return opt->EncMsg(pla);
         }
-        BInt Paillier::Dec(BInt& cyp, PaiPriKey &priKey){
+        BInt Paillier::Dec(const BInt& cyp, PaiPriKey &priKey){
             BInt& g = priKey.g;
             BInt& alpha = priKey.alpha;
             BInt& n2 = priKey.n2;
             BInt& n = priKey.n;
             auto part1 = mu(cyp.powm(priKey.alpha,n2),n);
             auto part2 = mu((g.powm(alpha,n2)),n).inverse(n);
-            return (part1*part2)% n;
+            return (part1 * part2) % n;
         }
-        BInt Paillier::HomAdd(BInt& cyp, const BInt& m, PaiOptimizer* opt){
+        BInt Paillier::HomAdd(const BInt& cyp, const BInt& m, PaiOptimizer* opt){
             BInt gm = opt->Compute_gm(m);
             return cyp * gm;
         }
         void Paillier::RefreshCyp(BInt& cyp, PaiOptimizer* opt){
-           cyp*=opt->GenNoise();
+           cyp *= opt->GenNoise();
+           cyp %= opt->GetPubKey()->n2;
         }  
 } // namespace CoJoin

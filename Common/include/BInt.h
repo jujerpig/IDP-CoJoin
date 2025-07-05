@@ -12,7 +12,7 @@ class BInt{
         mMpz_=mpz_val;
     };
 
-    BInt(BInt & other):mMpz_(other.mMpz_){};
+    BInt(const BInt & other):mMpz_(other.mMpz_){};
 
     BInt(BInt && other): mMpz_(std::move(other.mMpz_)){}
     
@@ -20,6 +20,10 @@ class BInt{
 
     BInt(const int &v){
         mMpz_=v;
+    }
+
+    BInt(const u32 &v){
+        mMpz_ = v;
     }
 
     BInt(block &b){
@@ -33,15 +37,17 @@ class BInt{
 
     BInt operator- (const BInt &other)const;
 
-    BInt operator% (const BInt &other);
+    BInt operator% (const BInt &other)const;
 
-    BInt operator+ (const int &v){
+    void operator%= (const BInt &other);
+
+    BInt operator+ (const int &v)const{
         return BInt(mMpz_+mpz_class(v));
     };
 
-    BInt operator+(const BInt &other);
+    BInt operator+(const BInt &other)const;
 
-    BInt operator* (const BInt &other);
+    BInt operator* (const BInt &other)const;
 
     void operator*= (const BInt &other);
 
@@ -53,9 +59,11 @@ class BInt{
 
     BInt operator/(const BInt& other);
 
-    BInt powm( const BInt& num, const BInt& mod);
+    BInt powm(const BInt& num, const BInt& mod) const;
 
     std::vector<u8>  export_to_bytes() const;
+
+    bool export_to_bytes(u8* buf, int len);
 
     bool import_from_bytes(u8 *buf, int length) ;
 
@@ -76,10 +84,11 @@ class BInt{
     size_t GetByteLen();
 
     void PrintHex();  
-    
+
     void PrintInt();
 
     private:
     mpz_class mMpz_;  
 };
+
 }
