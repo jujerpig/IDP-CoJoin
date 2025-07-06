@@ -1,5 +1,6 @@
-#include"../include/BF.h"
 #include<iostream>
+#include<unordered_set>
+#include"../include/BF.h"
 #include"../../Common/include/utils.h"
 namespace CoJoin{
     bool BloomFilter::insertItems(const std::vector<std::vector<block>>&hashs, const std::vector<u32>& targetVal){
@@ -13,40 +14,37 @@ namespace CoJoin{
             return false;
         }
         int numPos=hashs[0].size();
-        for(int i=0;i<numItems;++i){
-            u32 finalShare=targetVal[i];
+        for (int i = 0; i < numItems; ++i){
+            u32 finalShare = targetVal[i];
             //std::cout<<"the finalshare is: "<<finalShare<<std::endl;
             int slot=-1;
-            for(int j=0;j<numPos;++j){
+            std::unordered_set<u32> isVisited;
+            for (int j = 0;j < numPos; ++j){
                 int pos=hashQueryPos(hashs[i][j]);
-                if(mBF_[pos]==0){
-                    if(slot==-1){
-                        slot=pos;
-                    }else{
-                        u32 val=mPrng_.GetU32();
-                        while(!val){
-                             val=mPrng_.GetU32();                  
-                        }
-                        mBF_[slot] = val;  
-                        //std::cout<<"write "<< (int)val<<" in "<< slot<<std::endl;        
-                       finalShare -= mBF_[slot];
-                       //std::cout<<"the finalShare is reduced to: "<<(int)finalShare<<std::endl;
-                       if(slot != pos){
-                         slot=pos;
-                       }else{
-                        finalShare -= mBF_[slot];
-                        slot = -1;
-                       }      
+                if (isVisited.find(pos) == isVisited.end()) {
+                     isVisited.insert(pos);
+                    if (mBF_[pos] == 0) {
+                        if (slot == -1) {
+                        slot = pos;
+                        }else {
+                            u32 val = mPrng_.GetU32();
+                            while(!val){
+                                val = mPrng_.GetU32();                  
+                            }
+                            mBF_[pos] = val;  
+                            mInsertPath.push_back({pos,val});      
+                            finalShare -= mBF_[pos];
+                        }      
+                    }else {
+                        finalShare -= mBF_[pos];
+                        mInsertPath.push_back({pos, mBF_[pos]});
                     }
-                }else{
-                    finalShare -= mBF_[pos];
-                    //std::cout<<"pos "<<pos<<" is occupied"<<std::endl;
-                    //std::cout<<"the finalShare is reduced to: "<<(int)finalShare<<std::endl;
                 }
             }
             if(slot!=-1){
                 mBF_[slot] = finalShare;
-                //std::cout<<"write "<< (int)finalShare<<" in "<< slot<<" this is the final"<<std::endl;
+                mInsertPath.push_back({slot,finalShare});
+                //std::cout<<"write "<< finalShare<<" in "<< slot<<" this is the final"<<std::endl;
             }else{
                 //std::cout<<"insert BF failed"<<std::endl;
                 return false;          

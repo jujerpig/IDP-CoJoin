@@ -1,4 +1,5 @@
 #include<iostream>
+#include<unordered_set>
 #include"../../Crypto/include/Paillier.h"
 #include"../../Crypto/include/ECC_point.h"
 #include"../../Common/include/sslBn.h"
@@ -110,7 +111,7 @@ namespace CoJoin
             mHashsID.push_back(hashs_of_one_id);
         }
         mIdBF->insertItems(mHashsID,std::vector<u32>(mInputIDs.size(), 0));
-        mIdBF->fillEmptyBin();
+        //mIdBF->fillEmptyBin();
     }
 
     void Client::GenGPBF_ForFeat(){
@@ -151,23 +152,30 @@ namespace CoJoin
         }
     }
     
-    void Client::ConstMsg(std::vector<std::pair<EC_point, EC_point>>& enc_id_bf, std::vector<std::vector<BInt>> enc_feat_bfs){
+    void Client::ConstMsg(std::vector<BInt>& enc_id_bf, std::vector<std::vector<BInt>> enc_feat_bfs){
         auto numFeat = enc_feat_bfs.size();
         send_u32(mEndPoint, mInputIDs.size());
         for (int i = 0; i < mInputIDs.size(); ++i){    
             auto &hashs_of_one_id = mHashsID[i];
             auto sharingseed = mIDs2SharingSeeds[i];
             mAES.setKey(sharingseed);
-            auto share = EXTRACT_FIRST_U32_FROM_BLOCK(mAES.ecbDecBlock(mInputIDs[i]));
+            auto share = EXTRACT_FIRST_U32_FROM_BLOCK(mAES.ecbEncBlock(mInputIDs[i]));
             auto enc_share = mPai.Enc(BInt(share), mPaiOpt);
             //send_u32(mEndPoint, numFeat);
-            msg m(&mECField, numFeat);
+            msg m(numFeat);
+            std::unordered_set<u32> isVisited;
             for(auto &hash : hashs_of_one_id){
                 auto idx = mIdBF->hashQueryPos(hash);
-                m.enc_query_id.first += enc_id_bf[idx].first;
-                m.enc_query_id.second += enc_id_bf[idx].second;
-                for(int j = 0; j < numFeat; ++j){
-                    m.enc_query_shares[j].second *= enc_feat_bfs[j][idx];
+                // std::cout<<"client query val is";
+                // enc_id_bf[idx].PrintHex();
+                if (isVisited.find(idx) == isVisited.end()) {
+                    isVisited.insert(idx);
+                    m.enc_query_id *= enc_id_bf[idx];
+                    m.enc_query_id %= mPk->n2;
+                    for(int j = 0; j < numFeat; ++j){
+                        m.enc_query_shares[j].second *= enc_feat_bfs[j][idx];
+                        m.enc_query_shares[j].second %= mPk->n2;
+                    }
                 }
             }
             for(auto &enc_feat : m.enc_query_shares){
@@ -204,11 +212,11 @@ namespace CoJoin
             send_u32(mEndPoint, idx);
         }
         auto enc_id_bf_buf = mEndPoint.Recv();
-        std::vector<std::pair<EC_point,EC_point>> enc_id_buf;
+        std::vector<BInt> enc_id_buf;
         enc_id_buf.reserve(BF_LENGTH);
         ByteStream bs(enc_id_bf_buf.data(), enc_id_bf_buf.size());
         for(int i = 0; i < BF_LENGTH; ++i){
-            enc_id_buf.push_back({bs.ReadPoint(&mECField),bs.ReadPoint(&mECField)});
+            enc_id_buf.push_back(bs.ReadPaiCyp());
         }
         auto numFeatBuf = mEndPoint.Recv();
         bs.Open(numFeatBuf.data(), numFeatBuf.size());
@@ -225,15 +233,21 @@ namespace CoJoin
         
         ConstMsg(enc_id_buf, enc_feat_bfs);
 
-        auto encSharedFeatsBuf = mEndPoint.Recv();
-        bs.Open(encSharedFeatsBuf.data(), encSharedFeatsBuf.size());
-
-        std::vector<BInt> encSharedFeat;
-        encSharedFeat.reserve(numFeatBFs);
-        for(int i = 0; i < numFeatBFs; ++i){
-            encSharedFeat.push_back(bs.ReadPaiCyp());
-        } 
-
-        DecJoinedData(encSharedFeat);
+        auto numIntersecionBuf = mEndPoint.Recv();
+        bs.Open(numIntersecionBuf.data(), numIntersecionBuf.size());
+        auto numIntersection = bs.ReadU32();
+        std::vector<std::vector<BInt>> encSharedFeat;
+        encSharedFeat.reserve(numFeatBFs * numIntersection);
+        for (int i = 0; i < numIntersection; ++i){
+            auto encSharedFeatsBuf = mEndPoint.Recv();
+            bs.Open(encSharedFeatsBuf.data(), encSharedFeatsBuf.size());
+            std::vector<u32> tmp;
+            tmp.reserve(numFeatBFs);
+            for(int j = 0; j < numFeatBFs; ++j){
+                auto cyp = bs.ReadPaiCyp();
+                tmp.push_back(BInt2U32(mPai.Dec(cyp, *mSk)));
+            } 
+            mIntersectionFeatShares.push_back(tmp);
+        }
     }
 } // namespace CoJoin
